@@ -51,10 +51,10 @@ let rec = null;
 // ---- notebook: remember the key and model on this device ----
 try {
   $("key").value = localStorage.getItem("jarvis_key") || "";
-  $("model").value = localStorage.getItem("jarvis_model") || "gemini-2.5-flash";
+  $("model").value = localStorage.getItem("jarvis_model") || "gemini-4-hydrogen";
   $("lang").value = localStorage.getItem("jarvis_lang") || "en-IN";
 } catch (e) {
-  $("model").value = "gemini-2.5-flash";
+  $("model").value = "gemini-4-hydrogen";
 }
 function saveSettings() {
   try {
@@ -101,7 +101,8 @@ async function ask(text) {
       headers: { "Content-Type": "application/json", "x-goog-api-key": $("key").value.trim() },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: history
+        contents: history,
+        generationConfig: { maxOutputTokens: 300, thinkingConfig: { thinkingLevel: "low" } }
       })
     });
     const data = await res.json();
