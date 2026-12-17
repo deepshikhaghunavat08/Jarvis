@@ -3,52 +3,427 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jarvis</title>
+<title>J.A.R.V.I.S.</title>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #0f172a; color: #e2e8f0; }
-  h1 { margin: 0 0 12px; font-size: 24px; }
-  label { display: block; margin-top: 10px; font-size: 14px; color: #94a3b8; }
-  input, select { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px; font-size: 16px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; }
-  button { width: 100%; margin-top: 16px; padding: 16px; font-size: 18px; border: 0; border-radius: 12px; background: #2563eb; color: white; }
-  button.on { background: #dc2626; }
-  #status { margin-top: 12px; font-size: 14px; color: #38bdf8; min-height: 20px; }
-  #log { margin-top: 12px; }
-  .msg { padding: 10px; margin-top: 8px; border-radius: 8px; line-height: 1.4; }
-  .me { background: #1e293b; }
-  .bot { background: #172554; }
+  :root {
+    --bg: #050a14;
+    --panel: rgba(15, 23, 42, 0.7);
+    --border: rgba(56, 189, 248, 0.2);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --indigo: #818cf8;
+    --emerald: #34d399;
+    --red: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 50% 20%, #0f1d38 0%, var(--bg) 70%);
+    color: var(--text);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-size: 16px;
+    color: var(--cyan);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: rgba(30, 41, 59, 0.8);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .icon-btn:hover {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: var(--cyan);
+  }
+
+  /* Orb Stage */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px 16px;
+    flex-shrink: 0;
+  }
+
+  .orb-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+    opacity: 0.25;
+    transition: border-color 0.3s, opacity 0.3s;
+  }
+
+  .ring-outer {
+    inset: -12px;
+    border: 1px dashed var(--cyan);
+    opacity: 0.3;
+    animation: spin 18s linear infinite;
+  }
+
+  .orb {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7 60%, #0c4a6e);
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #fff;
+    transition: transform 0.25s, background 0.3s, box-shadow 0.3s;
+    animation: breathe 3s ease-in-out infinite;
+  }
+
+  .orb-wrap:hover .orb { transform: scale(1.05); }
+  .orb-wrap:active .orb { transform: scale(0.96); }
+
+  /* Orb States */
+  .orb-wrap[data-state="listening"] .orb {
+    background: radial-gradient(circle at 35% 35%, #bae6fd, #0ea5e9 60%, #0369a1);
+    box-shadow: 0 0 45px rgba(56, 189, 248, 0.85);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .orb-wrap[data-state="listening"] .ring {
+    animation: ripple 1.5s ease-out infinite;
+    opacity: 0.7;
+  }
+
+  .orb-wrap[data-state="thinking"] .orb {
+    background: radial-gradient(circle at 35% 35%, #c7d2fe, #6366f1 60%, #312e81);
+    box-shadow: 0 0 40px rgba(129, 140, 248, 0.75);
+  }
+  .orb-wrap[data-state="thinking"] .ring-outer {
+    border-color: var(--indigo);
+    animation: spin 1.6s linear infinite;
+    opacity: 0.8;
+  }
+
+  .orb-wrap[data-state="speaking"] .orb {
+    background: radial-gradient(circle at 35% 35%, #a7f3d0, #10b981 60%, #065f46);
+    box-shadow: 0 0 45px rgba(52, 211, 153, 0.8);
+    animation: speakPulse 0.6s ease-in-out infinite alternate;
+  }
+  .orb-wrap[data-state="speaking"] .ring,
+  .orb-wrap[data-state="speaking"] .ring-outer {
+    border-color: var(--emerald);
+  }
+
+  .orb-wrap[data-state="error"] .orb {
+    background: radial-gradient(circle at 35% 35%, #fecaca, #dc2626 60%, #7f1d1d);
+    box-shadow: 0 0 35px rgba(248, 113, 113, 0.7);
+  }
+  .orb-wrap[data-state="error"] .ring,
+  .orb-wrap[data-state="error"] .ring-outer {
+    border-color: var(--red);
+  }
+
+  #status {
+    margin-top: 18px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    min-height: 18px;
+    text-align: center;
+  }
+
+  /* Chat Log */
+  #log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .msg {
+    max-width: 82%;
+    padding: 11px 15px;
+    border-radius: 14px;
+    line-height: 1.45;
+    font-size: 15px;
+    backdrop-filter: blur(8px);
+    animation: fadeUp 0.2s ease-out;
+  }
+
+  .msg.me {
+    align-self: flex-end;
+    background: rgba(37, 99, 235, 0.25);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.bot {
+    align-self: flex-start;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+
+  .meta {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Text Input Bar */
+  .input-bar {
+    display: flex;
+    gap: 10px;
+    padding: 12px 20px 18px;
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .input-bar input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+  }
+
+  .input-bar input:focus { border-color: var(--cyan); }
+
+  .input-bar button {
+    padding: 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--cyan);
+    color: #050a14;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .input-bar button:hover { opacity: 0.9; }
+
+  /* Settings Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.75);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .modal h2 {
+    font-size: 18px;
+    margin-bottom: 14px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+  }
+
+  .modal label {
+    display: block;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .modal input, .modal select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 5px;
+    font-size: 15px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: var(--text);
+  }
+
+  .key-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 5px;
+  }
+
+  .key-row input { margin-top: 0; flex: 1; }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn-primary {
+    background: var(--cyan);
+    color: #050a14;
+    border: 0;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Animations */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+  @keyframes speakPulse { from { transform: scale(0.97); } to { transform: scale(1.08); } }
+  @keyframes ripple {
+    0% { transform: scale(0.85); opacity: 0.7; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 </style>
 </head>
 <body>
-<h1>Jarvis</h1>
 
-<label>Gemini API key (saved only on this device)</label>
-<input id="key" type="password" placeholder="Paste your key here">
+<header>
+  <div class="brand"><span class="dot"></span> J.A.R.V.I.S.</div>
+  <div class="header-actions">
+    <button class="icon-btn" id="clearBtn">Clear</button>
+    <button class="icon-btn" id="settingsBtn">Settings</button>
+  </div>
+</header>
 
-<label>Model name (change it if you get a "model not found" error)</label>
-<input id="model" type="text">
+<section class="stage">
+  <div class="orb-wrap" id="orbWrap" data-state="idle" role="button" tabindex="0" aria-label="Toggle Jarvis">
+    <div class="ring ring-outer"></div>
+    <div class="ring"></div>
+    <div class="orb" id="orbLabel">START</div>
+  </div>
+  <div id="status">Tap orb to activate</div>
+</section>
 
-<label>Language</label>
-<select id="lang">
-  <option value="en-IN">English (India)</option>
-  <option value="hi-IN">Hindi</option>
-  <option value="en-US">English (US)</option>
-</select>
+<main id="log"></main>
 
-<button id="btn">Start Jarvis</button>
-<div id="status"></div>
-<div id="log"></div>
+<form class="input-bar" id="textForm">
+  <input id="textInput" type="text" placeholder="Type a message to Jarvis..." autocomplete="off">
+  <button type="submit">Send</button>
+</form>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h2>System Settings</h2>
+
+    <label>Gemini API key (saved only on this device)</label>
+    <div class="key-row">
+      <input id="key" type="password" placeholder="Paste your key here">
+      <button type="button" class="icon-btn" id="toggleKey">Show</button>
+    </div>
+
+    <label>Model name (change if you get a "model not found" error)</label>
+    <input id="model" type="text">
+
+    <label>Language</label>
+    <select id="lang">
+      <option value="en-IN">English (India)</option>
+      <option value="hi-IN">Hindi</option>
+      <option value="en-US">English (US)</option>
+    </select>
+
+    <div class="modal-actions">
+      <button type="button" class="icon-btn" id="closeModal">Cancel</button>
+      <button type="button" class="btn-primary" id="saveModal">Save</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const SYSTEM = "You are Jarvis, a helpful, witty voice assistant. Keep replies short (1-3 sentences) because they will be spoken aloud. Do not use markdown, lists, or emojis. Reply in the same language the user speaks.";
 
-let history = [];      // short-term memory: the recent conversation
+let history = [];
 let listening = false;
 let busy = false;
 let rec = null;
 
-// ---- notebook: remember the key and model on this device ----
+// ---- Settings & Storage ----
 try {
   $("key").value = localStorage.getItem("jarvis_key") || "";
   $("model").value = localStorage.getItem("jarvis_model") || "gemini-4-hydrogen";
@@ -56,6 +431,7 @@ try {
 } catch (e) {
   $("model").value = "gemini-4-hydrogen";
 }
+
 function saveSettings() {
   try {
     localStorage.setItem("jarvis_key", $("key").value.trim());
@@ -64,22 +440,32 @@ function saveSettings() {
   } catch (e) {}
 }
 
-function status(t) { $("status").textContent = t; }
+// ---- UI Helpers ----
+function setState(state, message) {
+  $("orbWrap").dataset.state = state;
+  $("status").textContent = message;
+  $("orbLabel").textContent = listening ? "STOP" : "START";
+}
 
 function log(who, text) {
+  const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   const d = document.createElement("div");
   d.className = "msg " + who;
-  d.textContent = (who === "me" ? "You: " : "Jarvis: ") + text;
+
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.textContent = (who === "me" ? "You" : "Jarvis") + " · " + time;
+
+  const body = document.createElement("div");
+  body.textContent = text;
+
+  d.appendChild(meta);
+  d.appendChild(body);
   $("log").appendChild(d);
   d.scrollIntoView({ behavior: "smooth" });
 }
 
-function setButton() {
-  $("btn").textContent = listening ? "Stop Jarvis" : "Start Jarvis";
-  $("btn").className = listening ? "on" : "";
-}
-
-// ---- mouth: text to speech ----
+// ---- Mouth: Text to Speech ----
 function speak(text, done) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -89,9 +475,9 @@ function speak(text, done) {
   speechSynthesis.speak(u);
 }
 
-// ---- brain: send the conversation to Gemini ----
+// ---- Brain: Gemini API ----
 async function ask(text) {
-  while (history.length >= 20) history.splice(0, 2);   // keep only recent turns
+  while (history.length >= 20) history.splice(0, 2);
   history.push({ role: "user", parts: [{ text }] });
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
               encodeURIComponent($("model").value.trim()) + ":generateContent";
@@ -111,64 +497,117 @@ async function ask(text) {
     history.push({ role: "model", parts: [{ text: answer }] });
     return answer;
   } catch (err) {
-    history.pop();   // remove the question that failed
+    history.pop();
     throw err;
   }
 }
 
-// ---- ears: speech to text ----
+// ---- Ears: Speech to Text ----
 function listen() {
   rec = new SR();
   rec.lang = $("lang").value;
   rec.interimResults = false;
-  rec.onstart = () => status("Listening...");
+  rec.onstart = () => setState("listening", "Listening...");
   rec.onresult = e => handle(e.results[0][0].transcript);
   rec.onerror = e => {
     if (e.error === "no-speech" || e.error === "aborted") return;
-    status("Mic problem: " + e.error);
     listening = false;
-    setButton();
+    setState("error", "Mic problem: " + e.error);
   };
   rec.onend = () => { if (listening && !busy) setTimeout(listen, 300); };
   rec.start();
 }
 
-// ---- manager: one full turn of the loop ----
+// ---- Manager: One Full Turn ----
 async function handle(text) {
+  if (!text.trim() || busy) return;
+  if (!$("key").value.trim()) {
+    $("modal").classList.add("open");
+    setState("error", "Please enter your API key");
+    return;
+  }
   busy = true;
+  if (rec) rec.abort();
   log("me", text);
-  status("Thinking...");
+  setState("thinking", "Thinking...");
   try {
     const answer = await ask(text);
     log("bot", answer);
-    status("Speaking...");
-    speak(answer, () => { busy = false; if (listening) listen(); });
+    setState("speaking", "Speaking...");
+    speak(answer, () => {
+      busy = false;
+      if (listening) listen();
+      else setState("idle", "Tap orb to activate");
+    });
   } catch (err) {
     log("bot", "Error: " + err.message);
-    status("Something went wrong. See the message above.");
     busy = false;
     listening = false;
-    setButton();
+    setState("error", "Something went wrong");
   }
 }
 
-$("btn").onclick = () => {
-  if (!SR) { status("Speech recognition is not supported here. Please use Chrome."); return; }
+// ---- Controls ----
+function toggleJarvis() {
+  if (!SR) {
+    setState("error", "Speech recognition requires Chrome");
+    return;
+  }
   if (listening) {
     listening = false;
     busy = false;
     if (rec) rec.abort();
     speechSynthesis.cancel();
-    status("Stopped.");
+    setState("idle", "Stopped");
   } else {
-    if (!$("key").value.trim()) { status("Please paste your API key first."); return; }
+    if (!$("key").value.trim()) {
+      $("modal").classList.add("open");
+      setState("error", "Paste your API key first");
+      return;
+    }
     saveSettings();
     listening = true;
     busy = false;
     listen();
   }
-  setButton();
+}
+
+$("orbWrap").onclick = toggleJarvis;
+$("orbWrap").onkeydown = e => { if (e.key === "Enter" || e.key === " ") toggleJarvis(); };
+
+$("textForm").onsubmit = e => {
+  e.preventDefault();
+  const val = $("textInput").value.trim();
+  if (!val) return;
+  $("textInput").value = "";
+  handle(val);
 };
+
+$("clearBtn").onclick = () => {
+  $("log").innerHTML = "";
+  history = [];
+};
+
+$("settingsBtn").onclick = () => $("modal").classList.add("open");
+$("closeModal").onclick = () => $("modal").classList.remove("open");
+$("saveModal").onclick = () => {
+  saveSettings();
+  $("modal").classList.remove("open");
+  if (!listening) setState("idle", "Settings saved");
+};
+
+$("toggleKey").onclick = () => {
+  const isPass = $("key").type === "password";
+  $("key").type = isPass ? "text" : "password";
+  $("toggleKey").textContent = isPass ? "Hide" : "Show";
+};
+
+$("modal").onclick = e => {
+  if (e.target === $("modal")) $("modal").classList.remove("open");
+};
+
+// Open settings automatically on first visit if no API key is saved
+if (!$("key").value.trim()) $("modal").classList.add("open");
 </script>
 </body>
 </html>
