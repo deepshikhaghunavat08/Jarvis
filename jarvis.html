@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title> jarvis.exe</title>
+<title>✨ jarvis.exe</title>
 <!-- Retro Pixel-Art Font -->
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -530,4 +530,263 @@
 <body>
 
 <div class="window">
-  <!--
+  <!-- Title Bar -->
+  <div class="title-bar">
+    <div class="title-left">✨ jarvis.exe</div>
+    <div class="window-controls">
+      <button class="win-btn" aria-label="Minimize">—</button>
+      <button class="win-btn" aria-label="Maximize">▫</button>
+      <button class="win-btn" aria-label="Close">×</button>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-left">
+      <span>🤖</span> <span>❤️</span> <span>✨</span>
+      <span style="font-weight: bold; margin-left: 4px;">Jarvis AI • </span>
+      <span id="status-text">Online</span>
+    </div>
+    <div class="status-dot" id="status-dot"></div>
+  </div>
+
+  <!-- Voice AI Core Section -->
+  <div class="orb-section">
+    <div class="utils">
+      <button class="util-btn" id="settingsBtn">⚙️ Settings</button>
+      <button class="util-btn" id="clearBtn">🗑️ Clear</button>
+    </div>
+
+    <div class="orb-container" id="orbWrap" data-state="idle">
+      <div class="orb-waves"></div>
+      <div class="orb" id="orbCore">🎙️</div>
+    </div>
+
+    <button class="btn-start" id="btn">START JARVIS</button>
+    <div class="orb-subtext" id="status">Tap orb to speak</div>
+  </div>
+
+  <!-- Chat History -->
+  <div class="chat-log" id="log">
+    <!-- Example Welcome -->
+    <div class="msg-row bot">
+      <div class="avatar">🤖</div>
+      <div class="msg-bubble">Hello! I'm Jarvis. Tap the microphone orb or type below to talk with me! ✨</div>
+    </div>
+  </div>
+
+  <!-- Message Input Bar -->
+  <form class="input-bar" id="textForm">
+    <input id="textInput" class="chat-input" type="text" placeholder="type message..." autocomplete="off">
+    <button type="submit" class="btn-send">Send</button>
+  </form>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2>⚙️ System Settings</h2>
+
+      <label>Gemini API key</label>
+      <div class="input-row">
+        <input id="key" type="password" placeholder="Paste your API key here">
+        <button type="button" class="util-btn" id="toggleKey" style="flex-shrink:0;">Show</button>
+      </div>
+
+      <label>Model name</label>
+      <input id="model" type="text">
+
+      <label>Language</label>
+      <select id="lang">
+        <option value="en-IN">English (India)</option>
+        <option value="hi-IN">Hindi</option>
+        <option value="en-US">English (US)</option>
+      </select>
+
+      <div class="modal-btns">
+        <button type="button" class="modal-btn secondary" id="closeModal">Cancel</button>
+        <button type="button" class="modal-btn primary" id="saveModal">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SYSTEM = "You are Jarvis, a helpful, witty voice assistant. Keep replies short (1-3 sentences) because they will be spoken aloud. Do not use markdown, lists, or emojis. Reply in the same language the user speaks.";
+
+let history = [];
+let listening = false;
+let busy = false;
+let rec = null;
+
+// ---- Settings & Storage ----
+try {
+  $("key").value = localStorage.getItem("jarvis_key") || "";
+  $("model").value = localStorage.getItem("jarvis_model") || "gemini-4-hydrogen";
+  $("lang").value = localStorage.getItem("jarvis_lang") || "en-IN";
+} catch (e) {
+  $("model").value = "gemini-4-hydrogen";
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem("jarvis_key", $("key").value.trim());
+    localStorage.setItem("jarvis_model", $("model").value.trim());
+    localStorage.setItem("jarvis_lang", $("lang").value);
+  } catch (e) {}
+}
+
+// ---- UI State Control ----
+function setState(state, message, label) {
+  $("orbWrap").dataset.state = state;
+  $("status").textContent = message;
+  $("status-text").textContent = state.charAt(0).toUpperCase() + state.slice(1);
+  $("btn").textContent = listening ? "STOP JARVIS" : "START JARVIS";
+  $("btn").className = listening ? "btn-start active" : "btn-start";
+
+  const dot = $("status-dot");
+  if (state === "listening") dot.style.background = "#38bdf8";
+  else if (state === "thinking") dot.style.background = "#818cf8";
+  else if (state === "speaking") dot.style.background = "#10b981";
+  else if (state === "error") dot.style.background = "#ef4444";
+  else dot.style.background = "#10b981";
+}
+
+function log(who, text) {
+  const d = document.createElement("div");
+  d.className = "msg-row " + who;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = who === "me" ? "👤" : "🤖";
+
+  const bubble = document.createElement("div");
+  bubble.className = "msg-bubble";
+  bubble.textContent = text;
+
+  d.appendChild(avatar);
+  d.appendChild(bubble);
+  $("log").appendChild(d);
+  d.scrollIntoView({ behavior: "smooth" });
+}
+
+// ---- Mouth: Text to Speech ----
+function speak(text, done) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = $("lang").value;
+  u.onend = done;
+  u.onerror = done;
+  speechSynthesis.speak(u);
+}
+
+// ---- Brain: Gemini API ----
+async function ask(text) {
+  while (history.length >= 20) history.splice(0, 2);
+  history.push({ role: "user", parts: [{ text }] });
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+              encodeURIComponent($("model").value.trim()) + ":generateContent";
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": $("key").value.trim() },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: history,
+        generationConfig: { maxOutputTokens: 300, thinkingConfig: { thinkingLevel: "low" } }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || ("Error " + res.status));
+    const answer = data.candidates[0].content.parts.map(p => p.text || "").join("");
+    history.push({ role: "model", parts: [{ text: answer }] });
+    return answer;
+  } catch (err) {
+    history.pop();
+    throw err;
+  }
+}
+
+// ---- Ears: Speech to Text ----
+function listen() {
+  rec = new SR();
+  rec.lang = $("lang").value;
+  rec.interimResults = false;
+  rec.onstart = () => setState("listening", "Listening...", "Listening...");
+  rec.onresult = e => handle(e.results[0][0].transcript);
+  rec.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    listening = false;
+    setState("error", "Mic error: " + e.error);
+  };
+  rec.onend = () => { if (listening && !busy) setTimeout(listen, 300); };
+  rec.start();
+}
+
+// ---- Manager: One full Turn ----
+async function handle(text) {
+  if (!text.trim() || busy) return;
+  if (!$("key").value.trim()) {
+    $("modal").classList.add("open");
+    setState("error", "Please save your API key");
+    return;
+  }
+  busy = true;
+  if (rec) rec.abort();
+  log("me", text);
+  setState("thinking", "Thinking...");
+  try {
+    const answer = await ask(text);
+    log("bot", answer);
+    setState("speaking", "Speaking...");
+    speak(answer, () => {
+      busy = false;
+      if (listening) listen();
+      else setState("idle", "Tap orb to speak");
+    });
+  } catch (err) {
+    log("bot", "Error: " + err.message);
+    busy = false;
+    listening = false;
+    setState("error", "Something went wrong");
+  }
+}
+
+// ---- Controls ----
+function toggleJarvis() {
+  if (!SR) {
+    setState("error", "Speech recognition requires Chrome");
+    return;
+  }
+  if (listening) {
+    listening = false;
+    busy = false;
+    if (rec) rec.abort();
+    speechSynthesis.cancel();
+    setState("idle", "Stopped");
+  } else {
+    if (!$("key").value.trim()) {
+      $("modal").classList.add("open");
+      setState("error", "Please save your API key first");
+      return;
+    }
+    saveSettings();
+    listening = true;
+    busy = false;
+    listen();
+  }
+}
+
+$("btn").onclick = toggleJarvis;
+$("orbWrap").onclick = toggleJarvis;
+
+$("textForm").onsubmit = e => {
+  e.preventDefault();
+  const val = $("textInput").value.trim();
+  if (!val) return;
+  $("textInput").value = "";
+  handle(val);
+};
+
+$("clearBtn").onclick = () => {
