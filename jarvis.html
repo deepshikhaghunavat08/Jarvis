@@ -3,527 +3,355 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>✨ jarvis.exe</title>
-<!-- Retro Pixel-Art Font -->
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<title>jarvis.exe</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-pink: #fbcfe8;
-    --window-bg: #fff1f2;
-    --border-pink: #f472b6;
-    --border-dark: #be185d;
-    --title-bg: #fce7f3;
-    --bubble-user: #dbeafe;
-    --border-user: #93c5fd;
-    --bubble-bot: #fce7f3;
-    --border-bot: #fbcfe8;
-    --text-dark: #47182b;
-    --btn-pink: #f472b6;
-    --btn-hover: #ec4899;
+    --ink: #4a2c40;
+    --pink-light: #ffe6f2;
+    --pink-mid: #ffb8d9;
+    --pink-deep: #f48fb1;
+    --lav-light: #e8e0ff;
+    --lav-mid: #d4c4fb;
+    --blue-soft: #d9e8ff;
+    --white: #fffafd;
+    --mint: #5eead4;
   }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    image-rendering: pixelated;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: 'VT323', monospace, sans-serif;
-    background-color: #f5d0fe;
-    /* Cute pastel checkered background with decorative elements */
-    background-image: 
-      linear-gradient(45deg, #fbcfe8 25%, transparent 25%), 
-      linear-gradient(-45deg, #fbcfe8 25%, transparent 25%), 
-      linear-gradient(45deg, transparent 75%, #fbcfe8 75%), 
-      linear-gradient(-45deg, transparent 75%, #fbcfe8 75%);
-    background-size: 32px 32px;
-    background-position: 0 0, 0 16px, 16px -16px, -16px 0;
-    color: var(--text-dark);
-    height: 100vh;
-    height: 100dvh;
+    font-family: 'VT323', monospace;
+    color: var(--ink);
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    padding: 12px;
+    padding: 16px;
+    /* Pastel pixel gingham background */
+    background-color: #f3e4ff;
+    background-image:
+      linear-gradient(90deg, rgba(255, 209, 232, 0.45) 50%, transparent 50%),
+      linear-gradient(rgba(205, 224, 255, 0.45) 50%, transparent 50%);
+    background-size: 36px 36px;
   }
 
-  /* Retro Pixel Window Frame */
+  /* Retro Pixel Window */
   .window {
     width: 100%;
-    max-width: 440px;
-    height: 94vh;
-    height: 94dvh;
-    background: var(--window-bg);
-    border: 4px solid var(--border-dark);
-    border-radius: 20px;
-    box-shadow: 0 8px 0 rgba(190, 24, 93, 0.25), inset 0 0 0 3px #ffffff;
+    max-width: 460px;
+    height: min(88dvh, 760px);
+    background: var(--pink-light);
+    border: 4px solid var(--ink);
+    box-shadow: 8px 8px 0 rgba(74, 44, 64, 0.28), inset 0 0 0 3px var(--white);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     position: relative;
   }
 
-  /* Window Title Bar */
+  /* Title Bar */
   .title-bar {
-    background: var(--title-bg);
-    border-bottom: 4px solid var(--border-dark);
-    padding: 10px 14px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    font-size: 24px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    user-select: none;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: linear-gradient(90deg, #ffd6eb, #ffeaf5);
+    border-bottom: 3px solid var(--ink);
   }
 
   .title-left {
     display: flex;
     align-items: center;
     gap: 8px;
+    font-family: 'Silkscreen', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #9b4d74;
   }
 
-  .window-controls {
+  .win-btns {
     display: flex;
-    gap: 5px;
+    gap: 6px;
   }
 
   .win-btn {
     width: 24px;
     height: 24px;
-    background: #fff;
-    border: 2px solid var(--border-dark);
-    border-radius: 4px;
-    font-family: 'VT323', monospace;
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--text-dark);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 1px 1px 0 var(--border-dark);
-  }
-  .win-btn:active {
-    transform: translate(1px, 1px);
-    box-shadow: 0 0 0;
+    background: var(--white);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--pink-deep);
+    font-family: 'Silkscreen', monospace;
+    font-size: 12px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    cursor: default;
   }
 
   /* Contact / Status Bar */
-  .status-bar {
-    background: #fff;
-    border-bottom: 2px dashed var(--border-pink);
-    padding: 6px 14px;
+  .contact-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 18px;
-    color: #be185d;
+    padding: 7px 12px;
+    background: var(--white);
+    border-bottom: 3px solid var(--ink);
+    font-size: 20px;
   }
 
-  .status-left {
+  .contact-info {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10b981;
-    border: 1px solid var(--border-dark);
-    animation: blink 1.2s infinite;
+  .online-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--mint);
+    border: 2px solid var(--ink);
+    display: inline-block;
   }
 
-  /* Voice AI Core Area */
-  .orb-section {
+  .online-dot.listening { background: #38bdf8; animation: blink 0.8s infinite; }
+  .online-dot.thinking { background: #c084fc; animation: blink 0.5s infinite; }
+  .online-dot.speaking { background: #4ade80; animation: blink 0.4s infinite; }
+  .online-dot.error { background: #fb7185; }
+
+  /* Voice Stage */
+  .stage {
+    padding: 14px 12px 12px;
+    background: #fff5fa;
+    border-bottom: 3px solid var(--ink);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 14px 14px 8px;
-    background: #fff5f7;
-    border-bottom: 2px dashed var(--border-pink);
-    position: relative;
-    flex-shrink: 0;
+    gap: 10px;
   }
 
-  .orb-container {
-    position: relative;
-    width: 90px;
-    height: 90px;
+  .stage-controls {
+    width: 100%;
     display: flex;
     align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    margin-bottom: 6px;
+    justify-content: space-between;
+    gap: 8px;
   }
 
-  .orb-waves {
-    position: absolute;
-    inset: -10px;
-    border: 3px dotted #93c5fd;
+  .orb-btn {
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
-    opacity: 0.5;
-    animation: spin 12s linear infinite;
-  }
-
-  .orb {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #e0f2fe, #7dd3fc 60%, #38bdf8);
-    border: 3px solid var(--border-dark);
-    box-shadow: 0 4px 0 rgba(190, 24, 93, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    transition: transform 0.2s, background 0.3s;
-  }
-
-  .orb-container:hover .orb {
-    transform: scale(1.05);
-  }
-
-  /* Animated Core States */
-  .orb-container[data-state="listening"] .orb {
-    background: radial-gradient(circle at 35% 35%, #bae6fd, #38bdf8 60%, #0284c7);
-    animation: pulse 1s infinite alternate;
-  }
-  .orb-container[data-state="listening"] .orb-waves {
-    border-color: #f472b6;
-    animation: ripple 1s infinite ease-out, spin 6s linear infinite;
-    opacity: 1;
-  }
-
-  .orb-container[data-state="thinking"] .orb {
-    background: radial-gradient(circle at 35% 35%, #e0e7ff, #818cf8 60%, #4f46e5);
-    animation: spin-pulse 0.8s infinite linear;
-  }
-
-  .orb-container[data-state="speaking"] .orb {
-    background: radial-gradient(circle at 35% 35%, #ccfbf1, #2dd4bf 60%, #0d9488);
-    animation: speak-wiggle 0.5s infinite ease-in-out alternate;
-  }
-
-  .orb-container[data-state="error"] .orb {
-    background: radial-gradient(circle at 35% 35%, #fee2e2, #f87171 60%, #dc2626);
-  }
-
-  .btn-start {
-    font-family: 'VT323', monospace;
-    font-size: 20px;
-    font-weight: bold;
-    padding: 6px 20px;
-    background: #fff;
-    border: 3px solid var(--border-dark);
-    border-radius: 12px;
-    color: var(--text-dark);
-    box-shadow: 0 3px 0 var(--border-dark);
+    border: 3px solid var(--ink);
+    background: radial-gradient(circle at 35% 30%, #ffffff, #bae6fd 45%, #fbcfe8 100%);
+    box-shadow: 0 0 0 4px rgba(186, 230, 253, 0.55), 3px 3px 0 var(--ink);
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: transform 0.1s, box-shadow 0.1s;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    transition: transform 0.1s;
   }
 
-  .btn-start:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--border-dark);
+  .orb-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  .orb-btn.listening {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #7dd3fc 50%, #f472b6 100%);
+    animation: pulse 1s infinite;
   }
 
-  .btn-start.active {
-    background: #fecdd3;
-    color: #9f1239;
+  .orb-btn.thinking {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #d8b4fe 55%, #818cf8 100%);
+    animation: pulse 0.6s infinite;
   }
 
-  .orb-subtext {
-    font-size: 16px;
-    color: #9d174d;
-    margin-top: 5px;
+  .orb-btn.speaking {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #6ee7b7 55%, #38bdf8 100%);
+    animation: pulse 0.5s infinite;
+  }
+
+  .pixel-btn {
+    font-family: 'Silkscreen', monospace;
+    font-size: 11px;
+    padding: 7px 10px;
+    background: var(--white);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--pink-deep);
+    cursor: pointer;
+  }
+
+  .pixel-btn:hover { background: var(--pink-light); }
+  .pixel-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pink-deep); }
+
+  .pixel-btn.primary {
+    background: var(--pink-mid);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  #status {
+    font-size: 18px;
+    color: #8b5a75;
     letter-spacing: 0.5px;
   }
 
-  /* Utility Buttons (Settings & Clear) */
-  .utils {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 8px;
-    margin-top: -6px;
-  }
-
-  .util-btn {
-    font-family: 'VT323', monospace;
-    font-size: 17px;
-    background: #fff;
-    border: 2px solid var(--border-dark);
-    border-radius: 8px;
-    padding: 2px 10px;
-    color: var(--text-dark);
-    cursor: pointer;
-    box-shadow: 0 2px 0 var(--border-dark);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .util-btn:active {
-    transform: translateY(1px);
-    box-shadow: 0 1px 0 var(--border-dark);
-  }
-
-  /* Chat Logs */
-  .chat-log {
+  /* Chat Area */
+  #log {
     flex: 1;
     overflow-y: auto;
-    padding: 12px 14px;
+    padding: 14px 12px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    /* Pastel pixel blue/pink checkerboard */
+    background-color: #dbeafe;
+    background-image:
+      linear-gradient(45deg, rgba(255, 214, 235, 0.45) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255, 214, 235, 0.45) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255, 214, 235, 0.45) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255, 214, 235, 0.45) 75%);
+    background-size: 32px 32px;
+    background-position: 0 0, 0 16px, 16px -16px, -16px 0;
   }
 
-  .chat-log::-webkit-scrollbar {
-    width: 8px;
-  }
-  .chat-log::-webkit-scrollbar-track {
-    background: #fff5f7;
-  }
-  .chat-log::-webkit-scrollbar-thumb {
-    background: var(--border-pink);
-    border: 2px solid #fff5f7;
-    border-radius: 4px;
-  }
-
-  /* Message Bubbles */
-  .msg-row {
+  .row {
     display: flex;
+    align-items: flex-end;
     gap: 8px;
-    align-items: flex-start;
-    max-width: 85%;
-    animation: popUp 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-width: 100%;
   }
 
-  .msg-row.me {
-    align-self: flex-end;
-    flex-direction: row-reverse;
-  }
-
-  .msg-row.bot {
-    align-self: flex-start;
-  }
+  .row.me { flex-direction: row-reverse; }
 
   .avatar {
-    width: 34px;
-    height: 34px;
-    background: #fff;
-    border: 2px solid var(--border-dark);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    box-shadow: 0 2px 0 var(--border-dark);
+    width: 36px;
+    height: 36px;
     flex-shrink: 0;
+    background: var(--white);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 rgba(74, 44, 64, 0.25);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
   }
 
-  .msg-bubble {
-    border: 2px solid var(--border-dark);
-    border-radius: 12px;
-    padding: 8px 12px;
-    font-size: 18px;
-    line-height: 1.3;
-    box-shadow: 0 2px 0 var(--border-dark);
-    word-break: break-word;
+  .bubble {
+    max-width: 78%;
+    padding: 9px 13px;
+    border: 3px solid var(--ink);
+    font-size: 21px;
+    line-height: 1.2;
+    word-wrap: break-word;
+    box-shadow: 4px 4px 0 rgba(74, 44, 64, 0.2);
   }
 
-  .me .msg-bubble {
-    background: var(--bubble-user);
-    border-top-right-radius: 2px;
+  .row.bot .bubble {
+    background: #ffb3d9;
+    color: var(--ink);
   }
 
-  .bot .msg-bubble {
-    background: var(--bubble-bot);
-    border-top-left-radius: 2px;
+  .row.me .bubble {
+    background: var(--white);
+    color: #9b4d74;
   }
 
   /* Bottom Input Bar */
   .input-bar {
-    background: #fff;
-    border-top: 3px solid var(--border-dark);
-    padding: 10px 12px;
     display: flex;
     gap: 8px;
-    align-items: center;
-    flex-shrink: 0;
+    padding: 10px 12px;
+    background: var(--pink-light);
+    border-top: 3px solid var(--ink);
   }
 
-  .chat-input {
+  .input-bar input {
     flex: 1;
+    padding: 8px 10px;
     font-family: 'VT323', monospace;
-    font-size: 20px;
-    padding: 8px 12px;
-    border: 2px solid var(--border-dark);
-    border-radius: 10px;
-    background: #fff5f7;
-    color: var(--text-dark);
+    font-size: 21px;
+    color: var(--ink);
+    background: var(--white);
+    border: 3px solid var(--ink);
     outline: none;
   }
 
-  .chat-input::placeholder {
-    color: #f472b6;
-  }
+  .input-bar input::placeholder { color: #b58ba3; }
 
-  .btn-send {
-    font-family: 'VT323', monospace;
-    font-size: 20px;
-    font-weight: bold;
-    padding: 8px 16px;
-    background: var(--btn-pink);
-    border: 2px solid var(--border-dark);
-    border-radius: 10px;
-    color: white;
+  .send-btn {
+    font-family: 'Silkscreen', monospace;
+    font-size: 13px;
+    padding: 0 14px;
+    background: var(--pink-deep);
+    color: var(--white);
+    border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
     cursor: pointer;
-    box-shadow: 0 2px 0 var(--border-dark);
   }
 
-  .btn-send:hover {
-    background: var(--btn-hover);
-  }
-
-  .btn-send:active {
-    transform: translateY(1px);
-    box-shadow: 0 1px 0 var(--border-dark);
-  }
+  .send-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
   /* Settings Modal */
-  .modal-overlay {
-    position: absolute;
+  .modal-backdrop {
+    position: fixed;
     inset: 0;
-    background: rgba(190, 24, 93, 0.4);
-    backdrop-filter: blur(2px);
+    background: rgba(74, 44, 64, 0.55);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 16px;
-    z-index: 100;
+    z-index: 50;
   }
 
-  .modal-overlay.open {
-    display: flex;
-  }
+  .modal-backdrop.open { display: flex; }
 
   .modal {
     width: 100%;
-    max-width: 340px;
-    background: #fff1f2;
-    border: 3px solid var(--border-dark);
-    border-radius: 16px;
+    max-width: 390px;
+    background: var(--pink-light);
+    border: 4px solid var(--ink);
+    box-shadow: 8px 8px 0 rgba(74, 44, 64, 0.35);
     padding: 16px;
-    box-shadow: 0 6px 0 var(--border-dark);
-    animation: popUp 0.25s ease-out;
   }
 
   .modal h2 {
-    font-size: 22px;
-    margin-bottom: 10px;
-    color: #be185d;
-    text-align: center;
-    border-bottom: 2px dashed var(--border-pink);
-    padding-bottom: 6px;
+    font-family: 'Silkscreen', monospace;
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: #9b4d74;
   }
 
   .modal label {
     display: block;
-    margin-top: 8px;
-    font-size: 16px;
-    color: var(--text-dark);
+    margin-top: 10px;
+    font-size: 19px;
   }
 
   .modal input, .modal select {
     width: 100%;
+    padding: 7px 10px;
+    margin-top: 4px;
     font-family: 'VT323', monospace;
-    font-size: 17px;
-    padding: 6px 8px;
-    margin-top: 4px;
-    border: 2px solid var(--border-dark);
-    border-radius: 6px;
-    background: #fff;
-    color: var(--text-dark);
-    outline: none;
+    font-size: 20px;
+    background: var(--white);
+    border: 2px solid var(--ink);
+    color: var(--ink);
   }
 
-  .input-row {
-    display: flex;
-    gap: 6px;
-    margin-top: 4px;
-  }
-  .input-row input { margin-top: 0; }
-
-  .modal-btns {
+  .modal-actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 14px;
+    margin-top: 16px;
   }
 
-  .modal-btn {
-    font-family: 'VT323', monospace;
-    font-size: 18px;
-    padding: 4px 14px;
-    border: 2px solid var(--border-dark);
-    border-radius: 6px;
-    cursor: pointer;
-    box-shadow: 0 2px 0 var(--border-dark);
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
   }
-
-  .modal-btn.primary {
-    background: var(--btn-pink);
-    color: #fff;
-  }
-
-  .modal-btn.secondary {
-    background: #fff;
-    color: var(--text-dark);
-  }
-
-  .modal-btn:active {
-    transform: translateY(1px);
-    box-shadow: 0 1px 0 var(--border-dark);
-  }
-
-  /* Animations */
   @keyframes blink {
     0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
-  @keyframes pulse {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.08); }
-  }
-  @keyframes ripple {
-    0% { transform: scale(0.9); opacity: 0.8; }
-    100% { transform: scale(1.3); opacity: 0; }
-  }
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-  @keyframes spin-pulse {
-    0% { transform: rotate(0deg) scale(1); }
-    50% { transform: rotate(180deg) scale(1.06); }
-    100% { transform: rotate(360deg) scale(1); }
-  }
-  @keyframes speak-wiggle {
-    0% { transform: scale(0.96) rotate(-2deg); }
-    100% { transform: scale(1.06) rotate(2deg); }
-  }
-  @keyframes popUp {
-    from { opacity: 0; transform: scale(0.92) translateY(5px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
+    50% { opacity: 0.35; }
   }
 </style>
 </head>
@@ -532,80 +360,67 @@
 <div class="window">
   <!-- Title Bar -->
   <div class="title-bar">
-    <div class="title-left">✨ jarvis.exe</div>
-    <div class="window-controls">
-      <button class="win-btn" aria-label="Minimize">—</button>
-      <button class="win-btn" aria-label="Maximize">▫</button>
-      <button class="win-btn" aria-label="Close">×</button>
+    <div class="title-left">✧ ♡ jarvis.exe</div>
+    <div class="win-btns">
+      <div class="win-btn">_</div>
+      <div class="win-btn">□</div>
+      <div class="win-btn">×</div>
     </div>
   </div>
 
-  <!-- Status Bar -->
-  <div class="status-bar">
-    <div class="status-left">
-      <span>🤖</span> <span>❤️</span> <span>✨</span>
-      <span style="font-weight: bold; margin-left: 4px;">Jarvis AI • </span>
-      <span id="status-text">Online</span>
-    </div>
-    <div class="status-dot" id="status-dot"></div>
-  </div>
-
-  <!-- Voice AI Core Section -->
-  <div class="orb-section">
-    <div class="utils">
-      <button class="util-btn" id="settingsBtn">⚙️ Settings</button>
-      <button class="util-btn" id="clearBtn">🗑️ Clear</button>
-    </div>
-
-    <div class="orb-container" id="orbWrap" data-state="idle">
-      <div class="orb-waves"></div>
-      <div class="orb" id="orbCore">🎙️</div>
-    </div>
-
-    <button class="btn-start" id="btn">START JARVIS</button>
-    <div class="orb-subtext" id="status">Tap orb to speak</div>
-  </div>
-
-  <!-- Chat History -->
-  <div class="chat-log" id="log">
-    <!-- Example Welcome -->
-    <div class="msg-row bot">
-      <div class="avatar">🤖</div>
-      <div class="msg-bubble">Hello! I'm Jarvis. Tap the microphone orb or type below to talk with me! ✨</div>
+  <!-- Contact Bar -->
+  <div class="contact-bar">
+    <div class="contact-info">
+      <span>🤖 ♡ ✧</span>
+      <strong>Jarvis AI</strong>
+      <span>•</span>
+      <span id="statusShort">Online</span>
+      <span class="online-dot" id="dot"></span>
     </div>
   </div>
 
-  <!-- Message Input Bar -->
+  <!-- Voice Orb & Controls -->
+  <div class="stage">
+    <div class="stage-controls">
+      <button class="pixel-btn" id="settingsBtn">⚙ Settings</button>
+      <button class="orb-btn" id="orbBtn" title="Start / Stop Jarvis">🎙️</button>
+      <button class="pixel-btn" id="clearBtn">🗑 Clear</button>
+    </div>
+    <button class="pixel-btn primary" id="startBtn">START JARVIS</button>
+    <div id="status">Tap orb or type below ♡</div>
+  </div>
+
+  <!-- Chat Log -->
+  <div id="log"></div>
+
+  <!-- Input Bar -->
   <form class="input-bar" id="textForm">
-    <input id="textInput" class="chat-input" type="text" placeholder="type message..." autocomplete="off">
-    <button type="submit" class="btn-send">Send</button>
+    <input id="textInput" type="text" placeholder="type message..." autocomplete="off">
+    <button class="send-btn" type="submit">Send</button>
   </form>
+</div>
 
-  <!-- Settings Modal -->
-  <div class="modal-overlay" id="modal">
-    <div class="modal">
-      <h2>⚙️ System Settings</h2>
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h2>✧ Jarvis Settings</h2>
 
-      <label>Gemini API key</label>
-      <div class="input-row">
-        <input id="key" type="password" placeholder="Paste your API key here">
-        <button type="button" class="util-btn" id="toggleKey" style="flex-shrink:0;">Show</button>
-      </div>
+    <label>Gemini API key (saved on this device)</label>
+    <input id="key" type="password" placeholder="Paste your key here">
 
-      <label>Model name</label>
-      <input id="model" type="text">
+    <label>Model name</label>
+    <input id="model" type="text">
 
-      <label>Language</label>
-      <select id="lang">
-        <option value="en-IN">English (India)</option>
-        <option value="hi-IN">Hindi</option>
-        <option value="en-US">English (US)</option>
-      </select>
+    <label>Language</label>
+    <select id="lang">
+      <option value="en-IN">English (India)</option>
+      <option value="hi-IN">Hindi</option>
+      <option value="en-US">English (US)</option>
+    </select>
 
-      <div class="modal-btns">
-        <button type="button" class="modal-btn secondary" id="closeModal">Cancel</button>
-        <button type="button" class="modal-btn primary" id="saveModal">Save</button>
-      </div>
+    <div class="modal-actions">
+      <button type="button" class="pixel-btn" id="closeModal">Cancel</button>
+      <button type="button" class="pixel-btn primary" id="saveModal">Save</button>
     </div>
   </div>
 </div>
@@ -620,7 +435,7 @@ let listening = false;
 let busy = false;
 let rec = null;
 
-// ---- Settings & Storage ----
+// ---- Load & Save Settings ----
 try {
   $("key").value = localStorage.getItem("jarvis_key") || "";
   $("model").value = localStorage.getItem("jarvis_model") || "gemini-4-hydrogen";
@@ -637,41 +452,34 @@ function saveSettings() {
   } catch (e) {}
 }
 
-// ---- UI State Control ----
-function setState(state, message, label) {
-  $("orbWrap").dataset.state = state;
-  $("status").textContent = message;
-  $("status-text").textContent = state.charAt(0).toUpperCase() + state.slice(1);
-  $("btn").textContent = listening ? "STOP JARVIS" : "START JARVIS";
-  $("btn").className = listening ? "btn-start active" : "btn-start";
-
-  const dot = $("status-dot");
-  if (state === "listening") dot.style.background = "#38bdf8";
-  else if (state === "thinking") dot.style.background = "#818cf8";
-  else if (state === "speaking") dot.style.background = "#10b981";
-  else if (state === "error") dot.style.background = "#ef4444";
-  else dot.style.background = "#10b981";
+// ---- UI State ----
+function setState(state, text, shortText) {
+  $("orbBtn").className = "orb-btn " + state;
+  $("dot").className = "online-dot " + state;
+  $("status").textContent = text;
+  $("statusShort").textContent = shortText || "Online";
+  $("startBtn").textContent = listening ? "STOP JARVIS" : "START JARVIS";
 }
 
 function log(who, text) {
-  const d = document.createElement("div");
-  d.className = "msg-row " + who;
+  const row = document.createElement("div");
+  row.className = "row " + who;
 
   const avatar = document.createElement("div");
   avatar.className = "avatar";
-  avatar.textContent = who === "me" ? "👤" : "🤖";
+  avatar.textContent = who === "me" ? "🐱" : "🤖";
 
   const bubble = document.createElement("div");
-  bubble.className = "msg-bubble";
+  bubble.className = "bubble";
   bubble.textContent = text;
 
-  d.appendChild(avatar);
-  d.appendChild(bubble);
-  $("log").appendChild(d);
-  d.scrollIntoView({ behavior: "smooth" });
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  $("log").appendChild(row);
+  row.scrollIntoView({ behavior: "smooth" });
 }
 
-// ---- Mouth: Text to Speech ----
+// ---- Text to Speech ----
 function speak(text, done) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -681,7 +489,7 @@ function speak(text, done) {
   speechSynthesis.speak(u);
 }
 
-// ---- Brain: Gemini API ----
+// ---- Gemini API ----
 async function ask(text) {
   while (history.length >= 20) history.splice(0, 2);
   history.push({ role: "user", parts: [{ text }] });
@@ -708,55 +516,55 @@ async function ask(text) {
   }
 }
 
-// ---- Ears: Speech to Text ----
+// ---- Speech to Text ----
 function listen() {
   rec = new SR();
   rec.lang = $("lang").value;
   rec.interimResults = false;
-  rec.onstart = () => setState("listening", "Listening...", "Listening...");
+  rec.onstart = () => setState("listening", "Listening...", "Listening");
   rec.onresult = e => handle(e.results[0][0].transcript);
   rec.onerror = e => {
     if (e.error === "no-speech" || e.error === "aborted") return;
     listening = false;
-    setState("error", "Mic error: " + e.error);
+    setState("error", "Mic problem: " + e.error, "Error");
   };
   rec.onend = () => { if (listening && !busy) setTimeout(listen, 300); };
   rec.start();
 }
 
-// ---- Manager: One full Turn ----
+// ---- One Full Turn ----
 async function handle(text) {
   if (!text.trim() || busy) return;
   if (!$("key").value.trim()) {
     $("modal").classList.add("open");
-    setState("error", "Please save your API key");
+    setState("error", "Please paste your API key first", "No Key");
     return;
   }
   busy = true;
   if (rec) rec.abort();
   log("me", text);
-  setState("thinking", "Thinking...");
+  setState("thinking", "Thinking...", "Thinking");
   try {
     const answer = await ask(text);
     log("bot", answer);
-    setState("speaking", "Speaking...");
+    setState("speaking", "Speaking...", "Speaking");
     speak(answer, () => {
       busy = false;
       if (listening) listen();
-      else setState("idle", "Tap orb to speak");
+      else setState("", "Tap orb or type below ♡", "Online");
     });
   } catch (err) {
     log("bot", "Error: " + err.message);
     busy = false;
     listening = false;
-    setState("error", "Something went wrong");
+    setState("error", "Something went wrong", "Error");
   }
 }
 
 // ---- Controls ----
 function toggleJarvis() {
   if (!SR) {
-    setState("error", "Speech recognition requires Chrome");
+    setState("error", "Voice requires Chrome browser", "No Mic");
     return;
   }
   if (listening) {
@@ -764,11 +572,11 @@ function toggleJarvis() {
     busy = false;
     if (rec) rec.abort();
     speechSynthesis.cancel();
-    setState("idle", "Stopped");
+    setState("", "Stopped", "Online");
   } else {
     if (!$("key").value.trim()) {
       $("modal").classList.add("open");
-      setState("error", "Please save your API key first");
+      setState("error", "Paste your API key first", "No Key");
       return;
     }
     saveSettings();
@@ -778,8 +586,8 @@ function toggleJarvis() {
   }
 }
 
-$("btn").onclick = toggleJarvis;
-$("orbWrap").onclick = toggleJarvis;
+$("orbBtn").onclick = toggleJarvis;
+$("startBtn").onclick = toggleJarvis;
 
 $("textForm").onsubmit = e => {
   e.preventDefault();
@@ -790,3 +598,23 @@ $("textForm").onsubmit = e => {
 };
 
 $("clearBtn").onclick = () => {
+  $("log").innerHTML = "";
+  history = [];
+};
+
+$("settingsBtn").onclick = () => $("modal").classList.add("open");
+$("closeModal").onclick = () => $("modal").classList.remove("open");
+$("saveModal").onclick = () => {
+  saveSettings();
+  $("modal").classList.remove("open");
+  if (!listening) setState("", "Settings saved ♡", "Online");
+};
+
+$("modal").onclick = e => {
+  if (e.target === $("modal")) $("modal").classList.remove("open");
+};
+
+if (!$("key").value.trim()) $("modal").classList.add("open");
+</script>
+</body>
+</html>
